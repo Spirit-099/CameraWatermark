@@ -8,19 +8,19 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/bottomBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#000000" app:layout_constraintBottom_toBottomOf="parent">
         <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupPosition" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chipTopLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TL" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipTopCenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TC" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipTopRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TR" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipBottomLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BL" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipBottomCenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BC" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipBottomRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BR" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipTopLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TL" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipTopCenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TC" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipTopRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TR" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipBottomLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BL" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipBottomCenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BC" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipBottomRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BR" />
         </com.google.android.material.chip.ChipGroup>
         <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupColor" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chipWhite" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="W" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipYellow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Y" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipOrange" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="O" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipCyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="C" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipRed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipWhite" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="W" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipYellow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Y" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipOrange" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="O" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipCyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="C" />
+            <com.google.android.material.chip.Chip app:chipBackgroundColor="@color/chip_bg" android:id="@+id/chipRed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R" />
         </com.google.android.material.chip.ChipGroup>
         <Switch android:id="@+id/switchDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="DateTime" android:textColor="#FFFFFF" />
         <Switch android:id="@+id/switchLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Location" android:textColor="#FFFFFF" />

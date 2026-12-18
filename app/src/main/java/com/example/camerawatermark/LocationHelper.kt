@@ -38,22 +38,22 @@ class LocationHelper(private val context: Context) {
                 val addresses: List<Address>? =
                     geocoder.getFromLocation(location.latitude, location.longitude, 1)
                 val addr = addresses?.firstOrNull() ?: return@withContext ""
-                buildShortLabel(addr)
+                buildDetailedShortLabel(addr)
             } catch (e: Exception) { "" }
         }
     }
 
-    private fun buildShortLabel(addr: Address): String {
+    private fun buildDetailedShortLabel(addr: Address): String {
+        val parts = ArrayList<String>()
         val feature = addr.featureName?.trim().orEmpty()
         val road = addr.thoroughfare?.trim().orEmpty()
         val subLocality = addr.subLocality?.trim().orEmpty()
-        val chosen = when {
-            feature.isNotBlank() && !feature.equals("unnamed", true) -> feature
-            road.isNotBlank() -> road
-            subLocality.isNotBlank() -> subLocality
-            else -> ""
-        }
-        return stripAdminPrefixes(chosen)
+        val locality = addr.locality?.trim().orEmpty()
+        if (feature.isNotBlank() && !feature.equals("unnamed", true)) parts.add(stripAdminPrefixes(feature))
+        if (road.isNotBlank() && !parts.contains(stripAdminPrefixes(road))) parts.add(stripAdminPrefixes(road))
+        if (subLocality.isNotBlank() && !parts.contains(stripAdminPrefixes(subLocality))) parts.add(stripAdminPrefixes(subLocality))
+        if (locality.isNotBlank() && !parts.contains(stripAdminPrefixes(locality))) parts.add(stripAdminPrefixes(locality))
+        return parts.filter { it.isNotBlank() }.joinToString(", ").take(60)
     }
 
     private fun stripAdminPrefixes(input: String): String {
@@ -67,7 +67,7 @@ class LocationHelper(private val context: Context) {
         var result = input.trim()
         for (p in prefixes) {
             if (result.startsWith(p, ignoreCase = true)) {
-        result = result.substring(p.length).trim().trimStart('.', '-', ' ')
+                result = result.substring(p.length).trim().trimStart(., -,  )
             }
         }
         return result

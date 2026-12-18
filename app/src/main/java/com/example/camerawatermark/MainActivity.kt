@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,14 +27,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var cameraController: Camera2Controller
     private lateinit var locationHelper: LocationHelper
-
     private var currentLocationLabel = ""
     private var currentPlusCode = ""
     private var config = WatermarkConfig()
     private var cameraStarted = false
+    private val tickHandler = Handler(Looper.getMainLooper())
+    private val tickRunnable = object : Runnable {
+        override fun run() {
+            refreshPreview()
+            tickHandler.postDelayed(this, 1000)
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        Log.d("CameraWM", "Permissions: $result")
         if (result[Manifest.permission.CAMERA] == true) startCameraSafely() else Toast.makeText(this, "ต้องอนุญาตสิทธิ์กล้อง", Toast.LENGTH_LONG).show()
         if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true) fetchLocation()
     }
@@ -42,12 +49,11 @@ class MainActivity : AppCompatActivity() {
         try {
             binding = ActivityMainBinding.inflate(layoutInflater)
             setContentView(binding.root)
-            cameraController = Camera2Controller(this, binding.textureView) { err -> runOnUiThread { Log.e("CameraWM", "Camera error: $err"); Toast.makeText(this, err, Toast.LENGTH_LONG).show() } }
+            cameraController = Camera2Controller(this, binding.textureView) { err -> runOnUiThread { Toast.makeText(this, err, Toast.LENGTH_LONG).show() } }
             locationHelper = LocationHelper(this)
             setupUi()
             permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.WRITE_EXTERNAL_STORAGE))
         } catch (e: Exception) {
-            Log.e("CameraWM", "onCreate crash", e)
             Toast.makeText(this, "Init error: ${e.message}", Toast.LENGTH_LONG).show()
             finish()
         }
@@ -61,7 +67,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvSensorInfo.text = cameraController.getSensorDescription()
             }
             refreshPreview()
-        } catch (e: Exception) { Log.e("CameraWM", "startCamera crash", e) }
+        } catch (e: Exception) { Log.e("CameraWM", "startCamera", e) }
     }
 
     private fun fetchLocation() {
@@ -72,13 +78,13 @@ class MainActivity : AppCompatActivity() {
                 currentLocationLabel = locationHelper.getShortLocationLabel(loc)
                 currentPlusCode = locationHelper.plusCode(loc)
                 refreshPreview()
-            } catch (e: Exception) { Log.e("CameraWM", "fetchLocation crash", e) }
+            } catch (e: Exception) { Log.e("CameraWM", "fetchLocation", e) }
         }
     }
 
     private fun setupUi() {
         binding.shutterButton.setOnClickListener { onShutter() }
-        binding.btnSwitchCamera.setOnClickListener { try { cameraController.switchCamera(); binding.tvSensorInfo.text = cameraController.getSensorDescription() } catch (e: Exception) { Log.e("CameraWM", "switch crash", e) } }
+        binding.btnSwitchCamera.setOnClickListener { try { cameraController.switchCamera(); binding.tvSensorInfo.text = cameraController.getSensorDescription() } catch (e: Exception) {} }
         binding.chipGroupPosition.setOnCheckedStateChangeListener { _, ids ->
             if (ids.isEmpty()) return@setOnCheckedStateChangeListener
             config = config.copy(position = when (ids.first()) {
@@ -117,25 +123,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onShutter() {
-        try {
-            binding.shutterButton.isEnabled = false
-            cameraController.capturePhoto(
-                onCaptured = { bytes ->
-                    try {
-                        val dir = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "CameraWatermark").apply { mkdirs() }
-                        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                        val file = File(dir, "IMG_$stamp.jpg")
-                        FileOutputStream(file).use { it.write(bytes) }
-                        WatermarkRenderer.applyWatermarkToFile(file, config, currentLocationLabel, currentPlusCode, "${Build.MANUFACTURER} ${Build.MODEL}")
-                        runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, "บันทึกแล้ว: ${file.name}", Toast.LENGTH_SHORT).show() }
-                    } catch (e: Exception) {
-                        Log.e("CameraWM", "save crash", e)
-                        runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, "Save error: ${e.message}", Toast.LENGTH_LONG).show() }
-                    }
-                },
-                onError = { err -> runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show() } }
-            )
-        } catch (e: Exception) { Log.e("CameraWM", "shutter crash", e); binding.shutterButton.isEnabled = true }
+        binding.shutterButton.isEnabled = false
+        cameraController.capturePhoto(
+            onCaptured = { bytes ->
+                try {
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "CameraWatermark").apply { mkdirs() }
+                    val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                    val file = File(dir, "IMG_$stamp.jpg")
+                    FileOutputStream(file).use { it.write(bytes) }
+                    WatermarkRenderer.applyWatermarkToFile(file, config, currentLocationLabel, currentPlusCode, "${Build.MANUFACTURER} ${Build.MODEL}")
+                    runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, "บันทึกแล้ว: ${file.name}", Toast.LENGTH_SHORT).show() }
+                } catch (e: Exception) {
+                    runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, "Save error: ${e.message}", Toast.LENGTH_LONG).show() }
+                }
+            },
+            onError = { err -> runOnUiThread { binding.shutterButton.isEnabled = true; Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show() } }
+        )
     }
 
     private fun refreshPreview() {
@@ -146,12 +149,17 @@ class MainActivity : AppCompatActivity() {
             if (config.showDateTime) lines.add(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
             if (config.showDeviceName) lines.add("${Build.MANUFACTURER} ${Build.MODEL}")
             binding.watermarkPreview.post { binding.watermarkPreview.updateLines(lines, config) }
-        } catch (e: Exception) { Log.e("CameraWM", "refresh crash", e) }
+        } catch (e: Exception) { Log.e("CameraWM", "refresh", e) }
     }
 
     override fun onResume() {
         super.onResume()
-        try { binding.watermarkPreview.postDelayed({ refreshPreview() }, 400) } catch (e: Exception) { Log.e("CameraWM", "onResume crash", e) }
+        tickHandler.post(tickRunnable)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        tickHandler.removeCallbacks(tickRunnable)
     }
 
     override fun onDestroy() {
