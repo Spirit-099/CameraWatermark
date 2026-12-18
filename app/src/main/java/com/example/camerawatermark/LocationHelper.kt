@@ -67,7 +67,7 @@ class LocationHelper(private val context: Context) {
         var result = input.trim()
         for (p in prefixes) {
             if (result.startsWith(p, ignoreCase = true)) {
-                result = result.substring(p.length).trim().trimStart(., -,  )
+        result = result.substring(p.length).trim().trimStart('.', '-', ' ')
             }
         }
         return result
@@ -76,8 +76,7 @@ class LocationHelper(private val context: Context) {
     fun plusCode(location: Location?): String {
         if (location == null) return ""
         return try {
-            val code = OpenLocationCode.encode(location.latitude, location.longitude, 10)
-            OpenLocationCode.shorten(code, location.latitude, location.longitude)
+            OpenLocationCode.encode(location.latitude, location.longitude, 10)
         } catch (e: Exception) { "" }
     }
 }
