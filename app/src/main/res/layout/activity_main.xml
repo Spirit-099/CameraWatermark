@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+    <TextureView android:id="@+id/textureView" android:layout_width="match_parent" android:layout_height="0dp" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/bottomBar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+    <com.example.camerawatermark.WatermarkOverlayView android:id="@+id/watermarkPreview" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintTop_toTopOf="@id/textureView" app:layout_constraintBottom_toBottomOf="@id/textureView" app:layout_constraintStart_toStartOf="@id/textureView" app:layout_constraintEnd_toEndOf="@id/textureView" />
+    <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="12dp" android:background="#80000000" app:layout_constraintTop_toTopOf="parent">
+        <TextView android:id="@+id/tvSensorInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Camera2 Native" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
+        <Switch android:id="@+id/switchWatermark" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ลายน้ำ" android:textColor="#FFFFFF" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/bottomBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#000000" app:layout_constraintBottom_toBottomOf="parent">
+        <ScrollView android:layout_width="match_parent" android:layout_height="180dp" android:background="#CC000000" android:padding="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ตำแหน่งลายน้ำ" android:textColor="#FFFFFF" />
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupPosition" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/chipTopLeft" style="@style/WatermarkChip" android:text="บน-ซ้าย" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipTopCenter" style="@style/WatermarkChip" android:text="บน-กลาง" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipTopRight" style="@style/WatermarkChip" android:text="บน-ขวา" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipBottomLeft" style="@style/WatermarkChip" android:text="ล่าง-ซ้าย" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipBottomCenter" style="@style/WatermarkChip" android:text="ล่าง-กลาง" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipBottomRight" style="@style/WatermarkChip" android:text="ล่าง-ขวา" />
+                </com.google.android.material.chip.ChipGroup>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupColor" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/chipWhite" style="@style/WatermarkChip" android:text="ขาว" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipYellow" style="@style/WatermarkChip" android:text="เหลือง" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipOrange" style="@style/WatermarkChip" android:text="ส้ม" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipCyan" style="@style/WatermarkChip" android:text="ฟ้า" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chipRed" style="@style/WatermarkChip" android:text="แดง" />
+                </com.google.android.material.chip.ChipGroup>
+                <Switch android:id="@+id/switchDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="วันที่/เวลา" android:textColor="#FFFFFF" />
+                <Switch android:id="@+id/switchLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="สถานที่" android:textColor="#FFFFFF" />
+                <Switch android:id="@+id/switchPlusCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Plus Code" android:textColor="#FFFFFF" />
+                <Switch android:id="@+id/switchDeviceName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ชื่อรุ่น" android:textColor="#FFFFFF" />
+                <Button android:id="@+id/btnSwitchCamera" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="สลับกล้อง" />
+            </LinearLayout>
+        </ScrollView>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="96dp" android:background="#000000">
+            <ImageButton android:id="@+id/shutterButton" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:background="@drawable/shutter_bg" android:contentDescription="ถ่ายภาพ" />
+        </FrameLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
